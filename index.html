@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canvas LMS — Pathophysiology for Health Sciences</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&family=Open+Sans:wght@400;500;600;700&display=swap');
+:root {
+  --c-red:#E66000;--c-red-d:#B83D00;--c-red-lt:#FCF0E8;
+  --c-blue:#0770A3;--c-blue-d:#0A5F8A;--c-blue-lt:#D4EEFA;
+  --c-green:#127A1B;--c-green-lt:#E5F5E6;
+  --c-gray:#394B58;--c-gray2:#6B7780;--c-gray3:#9DA7AE;
+  --c-gray4:#C7CDD1;--c-gray5:#F5F5F5;--c-gray6:#FAFAFA;
+  --c-white:#FFFFFF;--c-border:#C7CDD1;
+  --c-text:#2D3B45;--c-text2:#394B58;--c-text3:#6B7780;
+  --c-link:#0770A3;
+  --c-sidebar:#394B58;--c-sidebar-hover:#4A5C6B;--c-sidebar-active:#E66000;
+  --lato:'Lato',sans-serif;--open:'Open Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--open);background:var(--c-gray5);color:var(--c-text);font-size:14px;line-height:1.5}
+
+/* ══ GLOBAL NAV (Canvas top nav) ══ */
+.global-nav{position:fixed;left:0;top:0;bottom:0;width:66px;background:#2D3B45;display:flex;flex-direction:column;align-items:center;padding:0;z-index:200}
+.gn-logo{width:66px;height:66px;background:var(--c-red);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gn-logo svg{width:36px;height:36px}
+.gn-items{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:2px;overflow-y:auto}
+.gn-item{width:66px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,.7);transition:all .15s;text-decoration:none;gap:4px;position:relative}
+.gn-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.gn-item.active{color:#fff}
+.gn-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:32px;background:var(--c-red);border-radius:0 3px 3px 0}
+.gn-icon{font-size:18px;line-height:1}
+.gn-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;line-height:1}
+.gn-bottom{display:flex;flex-direction:column;align-items:center;padding-bottom:12px;gap:2px}
+.gn-avatar{width:38px;height:38px;border-radius:50%;background:var(--c-red);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;cursor:pointer;border:2px solid rgba(255,255,255,.3)}
+
+/* ══ COURSE NAV (left course sidebar) ══ */
+.course-nav{position:fixed;left:66px;top:0;bottom:0;width:200px;background:#394B58;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.cn-header{padding:14px 14px 12px;border-bottom:1px solid rgba(255,255,255,.1)}
+.cn-course-code{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.5);margin-bottom:3px;font-family:var(--lato)}
+.cn-course-name{font-size:13px;font-weight:700;color:#fff;line-height:1.3;font-family:var(--lato)}
+.cn-items{padding:8px 0}
+.cn-item{display:flex;align-items:center;gap:8px;padding:9px 16px;cursor:pointer;color:rgba(255,255,255,.78);font-size:13px;font-weight:400;transition:all .15s;border-left:3px solid transparent;text-decoration:none;font-family:var(--open)}
+.cn-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.cn-item.active{background:rgba(255,255,255,.12);color:#fff;border-left-color:var(--c-red);font-weight:600}
+.cn-item-icon{font-size:14px;opacity:.7;width:16px;flex-shrink:0}
+.cn-section{padding:10px 16px 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:rgba(255,255,255,.35);font-family:var(--lato)}
+
+/* ══ MAIN CONTENT ══ */
+.content-wrap{margin-left:266px;min-height:100vh;display:flex;flex-direction:column}
+.content-top-bar{background:var(--c-white);border-bottom:1px solid var(--c-border);padding:0 24px;height:50px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--c-text3)}
+.breadcrumb a{color:var(--c-link);text-decoration:none;font-weight:500}
+.breadcrumb a:hover{text-decoration:underline}
+.bc-sep{color:var(--c-gray4)}
+.page-actions{display:flex;gap:8px;align-items:center}
+.btn{padding:7px 14px;border-radius:4px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--lato);border:1px solid;transition:all .15s;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.btn-primary{background:var(--c-blue);border-color:var(--c-blue-d);color:#fff}
+.btn-primary:hover{background:var(--c-blue-d)}
+.btn-secondary{background:var(--c-white);border-color:var(--c-border);color:var(--c-text2)}
+.btn-secondary:hover{background:var(--c-gray5)}
+.btn-danger{background:var(--c-red);border-color:var(--c-red-d);color:#fff}
+.btn-sm{padding:4px 10px;font-size:12px}
+
+.page-content{flex:1;padding:24px;max-width:1060px}
+
+/* ══ PAGE HEADER ══ */
+.page-header{margin-bottom:24px}
+.page-title{font-size:24px;font-weight:700;color:var(--c-text);font-family:var(--lato);margin-bottom:4px}
+.page-subtitle{font-size:14px;color:var(--c-text3)}
+
+/* ══ MODULES PAGE ══ */
+.module-block{background:var(--c-white);border:1px solid var(--c-border);border-radius:4px;margin-bottom:16px;overflow:hidden}
+.module-header{background:linear-gradient(90deg,#394B58,#4A5C6B);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.module-header:hover{background:linear-gradient(90deg,#2D3B45,#3A4D5C)}
+.module-title{font-size:15px;font-weight:700;color:#fff;font-family:var(--lato);display:flex;align-items:center;gap:10px}
+.module-toggle{color:rgba(255,255,255,.7);font-size:13px;transition:transform .25s}
+.module-toggle.open{transform:rotate(180deg)}
+.module-items{border-top:1px solid var(--c-border)}
+.module-item{display:flex;align-items:center;gap:12px;padding:12px 16px 12px 24px;border-bottom:1px solid var(--c-gray5);cursor:pointer;transition:background .12s;color:var(--c-text)}
+.module-item:last-child{border-bottom:none}
+.module-item:hover{background:#F5F8FA}
+.module-item.active-item{background:#EBF5FB;border-left:3px solid var(--c-blue)}
+.mi-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.mi-icon.page{background:#EBF5FB;color:var(--c-blue)}
+.mi-icon.quiz{background:#FEF5E7;color:#E67E22}
+.mi-icon.assignment{background:#FBEEF2;color:#C0392B}
+.mi-icon.file{background:#E8F5E9;color:#2E7D32}
+.mi-icon.discussion{background:#F3E5F5;color:#6A1B9A}
+.mi-icon.done{background:#E5F5E6;color:var(--c-green)}
+.mi-title{font-size:14px;color:var(--c-link);flex:1;font-weight:400}
+.mi-title:hover{text-decoration:underline}
+.mi-meta{font-size:12px;color:var(--c-text3);display:flex;align-items:center;gap:12px}
+.mi-points{font-size:12px;color:var(--c-text3)}
+.mi-status{font-size:11px;padding:2px 8px;border-radius:3px;font-weight:700;font-family:var(--lato)}
+.mi-status.done-badge{background:var(--c-green-lt);color:var(--c-green)}
+.mi-status.todo-badge{background:#FEF9E7;color:#E67E22}
+.mi-status.missing{background:#FBEEF2;color:#C0392B}
+.mi-dots{display:none;color:var(--c-gray3);cursor:pointer;font-size:18px;padding:2px 6px;border-radius:3px}
+.module-item:hover .mi-dots{display:flex;align-items:center}
+
+/* ══ PAGE VIEW ══ */
+.canvas-page{background:var(--c-white);border:1px solid var(--c-border);border-radius:4px;padding:28px 32px;margin-bottom:24px}
+.canvas-page h1{font-size:22px;font-weight:700;color:var(--c-text);font-family:var(--lato);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--c-border)}
+.canvas-page h2{font-size:18px;font-weight:700;color:var(--c-text);font-family:var(--lato);margin-top:24px;margin-bottom:10px}
+.canvas-page h3{font-size:15px;font-weight:700;color:var(--c-text);margin-top:18px;margin-bottom:7px}
+.canvas-page p{font-size:14px;color:var(--c-text2);line-height:1.75;margin-bottom:12px}
+.canvas-page ul,.canvas-page ol{padding-left:22px;margin-bottom:12px;display:flex;flex-direction:column;gap:5px}
+.canvas-page li{font-size:14px;color:var(--c-text2);line-height:1.65}
+.canvas-page strong{color:var(--c-text);font-weight:600}
+.canvas-page a{color:var(--c-link)}
+.canvas-page table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+.canvas-page th{background:#F5F5F5;padding:10px 14px;text-align:left;font-weight:700;border:1px solid var(--c-border);color:var(--c-text2);font-family:var(--lato)}
+.canvas-page td{padding:9px 14px;border:1px solid var(--c-border);color:var(--c-text2);vertical-align:top}
+.canvas-page tr:hover td{background:#FAFAFA}
+.callout-box{padding:12px 16px;border-radius:4px;margin:16px 0;display:flex;gap:10px;font-size:14px;line-height:1.6}
+.callout-box.info{background:#EBF5FB;border-left:4px solid var(--c-blue);color:#1A5276}
+.callout-box.warning{background:#FEF9E7;border-left:4px solid #F39C12;color:#7D6608}
+.callout-box.success{background:var(--c-green-lt);border-left:4px solid var(--c-green);color:#145A32}
+.callout-box.error{background:var(--c-red-lt);border-left:4px solid var(--c-red);color:#922B21}
+.inline-badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:3px;font-weight:700;font-family:var(--lato);vertical-align:middle}
+
+/* ══ QUIZ / ASSIGNMENT ══ */
+.assignment-header{background:var(--c-white);border:1px solid var(--c-border);border-radius:4px;padding:20px 24px;margin-bottom:16px}
+.assignment-title{font-size:20px;font-weight:700;color:var(--c-text);font-family:var(--lato);margin-bottom:8px}
+.assignment-meta{display:flex;gap:20px;font-size:13px;color:var(--c-text3);flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--c-border);margin-bottom:14px}
+.assignment-meta span{display:flex;align-items:center;gap:4px}
+.assignment-instructions{font-size:14px;color:var(--c-text2);line-height:1.7}
+.quiz-container{background:var(--c-white);border:1px solid var(--c-border);border-radius:4px;overflow:hidden}
+.quiz-q-header{background:#F5F5F5;padding:12px 20px;border-bottom:1px solid var(--c-border);display:flex;align-items:center;justify-content:space-between}
+.quiz-q-num{font-size:13px;font-weight:700;color:var(--c-text2);font-family:var(--lato)}
+.quiz-q-pts{font-size:12px;color:var(--c-text3)}
+.quiz-q-body{padding:20px 20px 16px}
+.quiz-q-text{font-size:15px;font-weight:600;color:var(--c-text);margin-bottom:16px;line-height:1.5;font-family:var(--lato)}
+.quiz-answers{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.quiz-answer{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border:1px solid var(--c-border);border-radius:4px;cursor:pointer;transition:all .15s;font-size:14px;color:var(--c-text2);background:var(--c-white);font-family:var(--open);text-align:left;line-height:1.5}
+.quiz-answer:hover{background:#EBF5FB;border-color:var(--c-blue)}
+.quiz-answer input[type=radio]{margin-top:2px;accent-color:var(--c-blue);flex-shrink:0;width:15px;height:15px}
+.quiz-answer.selected{background:#EBF5FB;border-color:var(--c-blue)}
+.quiz-answer.correct-ans{background:var(--c-green-lt);border-color:var(--c-green);color:#145A32;pointer-events:none}
+.quiz-answer.wrong-ans{background:var(--c-red-lt);border-color:var(--c-red);color:#922B21;pointer-events:none}
+.quiz-answer.correct-show{background:var(--c-green-lt);border-color:var(--c-green);color:#145A32;pointer-events:none}
+.quiz-answer.dimmed{opacity:.45;pointer-events:none}
+.quiz-feedback-box{padding:12px 14px;border-radius:4px;font-size:13px;line-height:1.65;margin-top:8px;display:none}
+.quiz-feedback-box.show{display:block}
+.quiz-feedback-box.correct{background:var(--c-green-lt);border-left:3px solid var(--c-green);color:#145A32}
+.quiz-feedback-box.wrong{background:var(--c-red-lt);border-left:3px solid var(--c-red);color:#922B21}
+.quiz-footer{padding:14px 20px;border-top:1px solid var(--c-border);background:#FAFAFA;display:flex;justify-content:space-between;align-items:center}
+.quiz-submit-row{padding:20px;border-top:1px solid var(--c-border);display:flex;align-items:center;gap:12px}
+.quiz-result-bar{background:#F5F5F5;padding:18px 20px;border-top:1px solid var(--c-border);display:none}
+.quiz-result-bar.show{display:block}
+.quiz-score-big{font-size:28px;font-weight:900;font-family:var(--lato);color:var(--c-text)}
+.quiz-score-sub{font-size:13px;color:var(--c-text3);margin-top:2px}
+
+/* ══ DISCUSSION ══ */
+.discussion-post{background:var(--c-white);border:1px solid var(--c-border);border-radius:4px;margin-bottom:12px;overflow:hidden}
+.disc-post-header{padding:14px 16px;border-bottom:1px solid var(--c-gray5);display:flex;align-items:flex-start;gap:12px}
+.disc-avatar{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
+.disc-author{font-size:14px;font-weight:700;color:var(--c-text);margin-bottom:2px}
+.disc-date{font-size:12px;color:var(--c-text3)}
+.disc-post-body{padding:14px 16px;font-size:14px;color:var(--c-text2);line-height:1.7}
+.disc-actions{padding:8px 16px;border-top:1px solid var(--c-gray5);display:flex;gap:12px}
+.disc-action-btn{background:transparent;border:none;color:var(--c-link);font-size:13px;cursor:pointer;font-family:var(--open);padding:4px 0;display:flex;align-items:center;gap:4px}
+.disc-action-btn:hover{text-decoration:underline}
+.disc-reply-input{background:#F5F5F5;border:1px solid var(--c-border);border-radius:4px;width:100%;padding:10px 14px;font-size:13px;font-family:var(--open);color:var(--c-text2);resize:none;min-height:80px;margin-bottom:8px}
+.disc-reply-input:focus{outline:none;border-color:var(--c-blue);background:var(--c-white)}
+
+/* ══ GRADES ══ */
+.grades-table{background:var(--c-white);border:1px solid var(--c-border);border-radius:4px;overflow:hidden;width:100%}
+.grades-table th{background:#394B58;color:#fff;padding:10px 14px;font-size:12px;font-weight:700;text-align:left;font-family:var(--lato);text-transform:uppercase;letter-spacing:.3px}
+.grades-table td{padding:10px 14px;border-bottom:1px solid var(--c-gray5);font-size:13px;color:var(--c-text2);vertical-align:middle}
+.grades-table tr:hover td{background:#F5F8FA}
+.grade-pill{padding:3px 9px;border-radius:3px;font-size:12px;font-weight:700;font-family:var(--lato)}
+.grade-a{background:#E5F5E6;color:#145A32}
+.grade-b{background:#EBF5FB;color:#1A5276}
+.grade-c{background:#FEF9E7;color:#7D6608}
+.grade-missing{background:#FBEEF2;color:#922B21}
+.grade-bar{height:8px;background:var(--c-border);border-radius:4px;overflow:hidden;min-width:80px}
+.grade-fill{height:100%;border-radius:4px;transition:width .5s ease}
+
+/* ══ ANNOUNCEMENT ══ */
+.announcement{background:var(--c-white);border:1px solid var(--c-border);border-radius:4px;padding:16px 20px;margin-bottom:12px;border-left:4px solid var(--c-red)}
+.ann-title{font-size:15px;font-weight:700;color:var(--c-text);font-family:var(--lato);margin-bottom:5px}
+.ann-meta{font-size:12px;color:var(--c-text3);margin-bottom:8px;display:flex;gap:12px}
+.ann-body{font-size:14px;color:var(--c-text2);line-height:1.7}
+
+/* ══ PEOPLE / FILES / SETTINGS rows ══ */
+.canvas-list-item{background:var(--c-white);border:1px solid var(--c-border);border-radius:4px;padding:12px 16px;margin-bottom:6px;display:flex;align-items:center;gap:12px;transition:background .12s}
+.canvas-list-item:hover{background:#F5F8FA}
+.cli-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.cli-name{font-size:14px;font-weight:600;color:var(--c-text);flex:1}
+.cli-meta{font-size:12px;color:var(--c-text3)}
+
+/* ══ DASHBOARD CARDS ══ */
+.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:28px}
+.dash-card{background:var(--c-white);border:1px solid var(--c-border);border-radius:4px;overflow:hidden;cursor:pointer;transition:box-shadow .15s}
+.dash-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.dash-card-color{height:7px}
+.dash-card-body{padding:14px 16px}
+.dash-card-course{font-size:12px;color:var(--c-text3);margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+.dash-card-name{font-size:15px;font-weight:700;color:var(--c-text);font-family:var(--lato);line-height:1.3;margin-bottom:6px}
+.dash-card-instructor{font-size:12px;color:var(--c-text3)}
+.dash-card-footer{padding:10px 16px;border-top:1px solid var(--c-gray5);display:flex;justify-content:space-between;align-items:center}
+.dash-card-grade{font-size:13px;font-weight:700;color:var(--c-green)}
+.dash-card-pending{font-size:12px;color:var(--c-text3)}
+
+/* ══ INBOX ══ */
+.inbox-row{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--c-gray5);cursor:pointer;transition:background .12s;background:var(--c-white)}
+.inbox-row:hover{background:#F5F8FA}
+.inbox-row.unread{background:#EBF5FB}
+.inbox-row.unread .inbox-subject{font-weight:700}
+.inbox-subject{font-size:14px;color:var(--c-text);flex:1}
+.inbox-preview{font-size:12px;color:var(--c-text3)}
+.inbox-date{font-size:11px;color:var(--c-text3);white-space:nowrap}
+
+/* ══ CANVAS TOOLBAR (RCE) ══ */
+.rce-toolbar{background:#F5F5F5;border:1px solid var(--c-border);border-radius:4px 4px 0 0;padding:6px 10px;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.rce-btn{background:transparent;border:1px solid transparent;border-radius:3px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;color:var(--c-text2);font-family:var(--lato);font-weight:700;transition:all .12s}
+.rce-btn:hover{background:#E8E8E8;border-color:var(--c-border)}
+.rce-sep{width:1px;height:18px;background:var(--c-border);margin:0 3px}
+.rce-area{border:1px solid var(--c-border);border-top:none;border-radius:0 0 4px 4px;padding:12px;font-size:14px;font-family:var(--open);color:var(--c-text2);min-height:100px;outline:none;background:var(--c-white)}
+.rce-area:focus{border-color:var(--c-blue)}
+
+/* ══ ACCORDION in content ══ */
+.content-acc{border:1px solid var(--c-border);border-radius:4px;margin:12px 0;overflow:hidden}
+.ca-hdr{padding:11px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:var(--c-gray5);font-size:14px;font-weight:600;color:var(--c-text);transition:background .12s;user-select:none;font-family:var(--lato)}
+.ca-hdr:hover{background:#EBEBEB}
+.ca-icon{font-size:12px;color:var(--c-text3);transition:transform .25s}
+.ca-icon.open{transform:rotate(180deg)}
+.ca-body{padding:0 16px;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .15s;font-size:14px;color:var(--c-text2);line-height:1.7;background:var(--c-white)}
+.ca-body.open{max-height:400px;padding:13px 16px}
+
+/* ══ SIDEBAR UTILITY ══ */
+.page-layout{display:grid;grid-template-columns:1fr 260px;gap:20px}
+.sidebar-widget{background:var(--c-white);border:1px solid var(--c-border);border-radius:4px;overflow:hidden;margin-bottom:16px}
+.sw-header{background:#F5F5F5;padding:10px 14px;font-size:13px;font-weight:700;color:var(--c-text2);font-family:var(--lato);border-bottom:1px solid var(--c-border);text-transform:uppercase;letter-spacing:.3px}
+.sw-body{padding:12px 14px;font-size:13px;color:var(--c-text2);line-height:1.6}
+.sw-item{padding:7px 0;border-bottom:1px solid var(--c-gray5);display:flex;justify-content:space-between;align-items:center}
+.sw-item:last-child{border:none}
+
+/* ══ CANVAS TABS (within page) ══ */
+.canvas-tabs{border-bottom:2px solid var(--c-border);display:flex;gap:0;margin-bottom:20px}
+.canvas-tab{padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;color:var(--c-text3);border:none;background:transparent;font-family:var(--lato);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s;text-transform:uppercase;letter-spacing:.3px;font-size:12px}
+.canvas-tab:hover{color:var(--c-text2);background:#F5F5F5}
+.canvas-tab.active{color:var(--c-blue);border-bottom-color:var(--c-blue)}
+
+/* ══ NOTIFICATION DOT ══ */
+.notif-dot{position:absolute;top:8px;right:10px;width:9px;height:9px;background:#E66000;border-radius:50%;border:2px solid #2D3B45}
+
+/* ══ CONTEXT LABEL ══ */
+.canvas-label{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:3px 8px;border-radius:3px;margin-bottom:10px;font-family:var(--lato)}
+
+.hidden{display:none}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--c-gray4);border-radius:3px}
+@media(max-width:800px){
+  .global-nav{width:50px}
+  .course-nav{left:50px;width:180px}
+  .content-wrap{margin-left:230px}
+  .page-layout{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ GLOBAL NAV ══════════ -->
+<nav class="global-nav">
+  <div class="gn-logo">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M20 4C11.2 4 4 11.2 4 20s7.2 16 16 16 16-7.2 16-16S28.8 4 20 4zm0 5c3 0 5.8 1.1 8 2.8L11.8 28C10.1 25.8 9 23 9 20c0-6.1 4.9-11 11-11zm0 22c-3 0-5.8-1.1-8-2.8L28.2 12C29.9 14.2 31 17 31 20c0 6.1-4.9 11-11 11z" fill="white"/>
+    </svg>
+  </div>
+  <div class="gn-items">
+    <div class="gn-item" onclick="setPage('dashboard',this)" title="Dashboard">
+      <span class="gn-icon">🏠</span><span class="gn-label">Home</span>
+    </div>
+    <div class="gn-item active" onclick="setPage('modules',this)" title="Courses">
+      <span class="gn-icon">📚</span><span class="gn-label">Courses</span>
+    </div>
+    <div class="gn-item" onclick="setPage('grades',this)" title="Grades" style="position:relative">
+      <span class="gn-icon">📊</span><span class="gn-label">Grades</span>
+      <span class="notif-dot"></span>
+    </div>
+    <div class="gn-item" onclick="setPage('calendar',this)" title="Calendar">
+      <span class="gn-icon">📅</span><span class="gn-label">Calendar</span>
+    </div>
+    <div class="gn-item" onclick="setPage('inbox',this)" title="Inbox">
+      <span class="gn-icon">✉️</span><span class="gn-label">Inbox</span>
+    </div>
+    <div class="gn-item" onclick="setPage('people',this)" title="People">
+      <span class="gn-icon">👥</span><span class="gn-label">People</span>
+    </div>
+  </div>
+  <div class="gn-bottom">
+    <div class="gn-item" title="Help">
+      <span class="gn-icon">❓</span><span class="gn-label">Help</span>
+    </div>
+    <div class="gn-avatar" title="Hilary Homaii">HH</div>
+  </div>
+</nav>
+
+<!-- ══════════ COURSE NAV ══════════ -->
+<nav class="course-nav" id="course-nav">
+  <div class="cn-header">
+    <div class="cn-course-code">HLTH 301</div>
+    <div class="cn-course-name">Pathophysiology for Health Sciences</div>
+  </div>
+  <div class="cn-items">
+    <div class="cn-item" onclick="setPage('home',this)"><span class="cn-item-icon">🏠</span>Home</div>
+    <div class="cn-item active" onclick="setPage('modules',this)"><span class="cn-item-icon">📦</span>Modules</div>
+    <div class="cn-item" onclick="setPage('assignments',this)"><span class="cn-item-icon">📝</span>Assignments</div>
+    <div class="cn-item" onclick="setPage('quizzes',this)"><span class="cn-item-icon">✅</span>Quizzes</div>
+    <div class="cn-item" onclick="setPage('discussions',this)"><span class="cn-item-icon">💬</span>Discussions</div>
+    <div class="cn-item" onclick="setPage('grades',this)"><span class="cn-item-icon">📊</span>Grades</div>
+    <div class="cn-item" onclick="setPage('people',this)"><span class="cn-item-icon">👥</span>People</div>
+    <div class="cn-item" onclick="setPage('files',this)"><span class="cn-item-icon">📁</span>Files</div>
+    <div class="cn-item" onclick="setPage('announcements',this)"><span class="cn-item-icon">📣</span>Announcements</div>
+    <div class="cn-section">Tools</div>
+    <div class="cn-item" onclick="setPage('settings',this)"><span class="cn-item-icon">⚙️</span>Settings</div>
+  </div>
+</nav>
+
+<!-- ══════════ MAIN CONTENT ══════════ -->
+<div class="content-wrap">
+  <div class="content-top-bar">
+    <div class="breadcrumb">
+      <a href="#" onclick="setPage('dashboard')">HLTH 301</a>
+      <span class="bc-sep">›</span>
+      <span id="breadcrumb-current">Modules</span>
+    </div>
+    <div class="page-actions" id="page-actions">
+      <button class="btn btn-secondary btn-sm" onclick="alert('In Canvas: use the ⚙️ gear icon to access page settings')">⚙️ Settings</button>
+    </div>
+  </div>
+  <div class="page-content" id="page-content"></div>
+</div>
+
+<script>
+// ══════════════════════════════════
+// PAGE RENDERERS
+// ══════════════════════════════════
+var PAGES = {
+
+dashboard: function() {
+  return `<div class="page-header">
+    <div class="page-title">My Dashboard</div>
+    <div class="page-subtitle">Your enrolled courses and upcoming work</div>
+  </div>
+  <div class="dashboard-grid">
+    <div class="dash-card" onclick="setPage('modules')">
+      <div class="dash-card-color" style="background:#E66000"></div>
+      <div class="dash-card-body">
+        <div class="dash-card-course">HLTH 301</div>
+        <div class="dash-card-name">Pathophysiology for Health Sciences</div>
+        <div class="dash-card-instructor">Hilary Homaii</div>
+      </div>
+      <div class="dash-card-footer">
+        <div class="dash-card-grade">88%</div>
+        <div class="dash-card-pending">2 items due soon</div>
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-color" style="background:#0770A3"></div>
+      <div class="dash-card-body">
+        <div class="dash-card-course">NURS 201</div>
+        <div class="dash-card-name">Pharmacology I: Drug Classes</div>
+        <div class="dash-card-instructor">Hilary Homaii</div>
+      </div>
+      <div class="dash-card-footer">
+        <div class="dash-card-grade">92%</div>
+        <div class="dash-card-pending">Quiz due Friday</div>
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-color" style="background:#127A1B"></div>
+      <div class="dash-card-body">
+        <div class="dash-card-course">HLTH 215</div>
+        <div class="dash-card-name">Medical Billing & Coding I</div>
+        <div class="dash-card-instructor">Hilary Homaii</div>
+      </div>
+      <div class="dash-card-footer">
+        <div class="dash-card-grade">78%</div>
+        <div class="dash-card-pending">Assignment overdue</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-header" style="margin-top:8px"><div class="page-title" style="font-size:18px">Recent activity</div></div>
+  <div class="sidebar-widget">
+    <div class="sw-header">To Do</div>
+    <div class="sw-body">
+      <div class="sw-item"><span>📝 Inflammation Pathways Quiz</span><span class="inline-badge" style="background:#FEF9E7;color:#7D6608">Due Today</span></div>
+      <div class="sw-item"><span>📄 Cell Injury Discussion Post</span><span class="inline-badge" style="background:#FBEEF2;color:#922B21">Overdue</span></div>
+      <div class="sw-item"><span>✅ Module 3 Knowledge Check</span><span style="font-size:12px;color:var(--c-text3)">Due Fri</span></div>
+      <div class="sw-item"><span>📖 Read: Neoplasia Chapter</span><span style="font-size:12px;color:var(--c-text3)">No due date</span></div>
+    </div>
+  </div>`;
+},
+
+home: function() {
+  return `<div class="page-layout">
+    <div>
+      <div class="page-header">
+        <div class="page-title">Pathophysiology for Health Sciences</div>
+        <div class="page-subtitle">HLTH 301 · Fall 2025 · Hilary Homaii, M.S. Ed.</div>
+      </div>
+      <div class="announcement" style="margin-bottom:20px">
+        <div class="ann-title">📣 Welcome to HLTH 301!</div>
+        <div class="ann-meta"><span>Posted by Hilary Homaii</span><span>Aug 28, 2025</span></div>
+        <div class="ann-body">Welcome to Pathophysiology for Health Sciences! This course uses Canvas to deliver all content, quizzes, and assignments. Click <strong>Modules</strong> in the left nav to begin with Module 1. All lectures are embedded directly in your module pages — no downloads needed. See the syllabus for due dates. Looking forward to learning with you!</div>
+      </div>
+      <div class="canvas-page">
+        <h1>Course Overview</h1>
+        <p>This course examines the <strong>mechanisms of disease</strong> at the cellular and organ level. You will develop the clinical reasoning skills needed to connect pathological processes to patient presentations, lab values, and nursing interventions.</p>
+        <h2>Learning Objectives</h2>
+        <ul>
+          <li>Explain cellular mechanisms of injury, adaptation, and death</li>
+          <li>Describe the pathophysiology of inflammation and wound healing</li>
+          <li>Analyze the mechanisms of common disease processes across body systems</li>
+          <li>Apply pathophysiology concepts to clinical patient scenarios</li>
+          <li>Interpret lab values and diagnostic findings in the context of disease mechanisms</li>
+        </ul>
+        <h2>Course Structure</h2>
+        <table>
+          <thead><tr><th>Module</th><th>Topic</th><th>Points</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Cell injury, adaptation & death</td><td>100</td></tr>
+            <tr><td>2</td><td>Inflammation & wound healing</td><td>100</td></tr>
+            <tr><td>3</td><td>Neoplasia & cancer biology</td><td>100</td></tr>
+            <tr><td>4</td><td>Cardiovascular pathophysiology</td><td>100</td></tr>
+            <tr><td>5</td><td>Respiratory pathophysiology</td><td>100</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="sidebar-widget">
+        <div class="sw-header">Course Info</div>
+        <div class="sw-body">
+          <div class="sw-item"><span style="color:var(--c-text3)">Instructor</span><span style="font-weight:600">Hilary Homaii</span></div>
+          <div class="sw-item"><span style="color:var(--c-text3)">Credits</span><span>3.0</span></div>
+          <div class="sw-item"><span style="color:var(--c-text3)">Term</span><span>Fall 2025</span></div>
+          <div class="sw-item"><span style="color:var(--c-text3)">Total Points</span><span>500</span></div>
+          <div class="sw-item"><span style="color:var(--c-text3)">Your Grade</span><span class="grade-pill grade-b">88%</span></div>
+        </div>
+      </div>
+      <div class="sidebar-widget">
+        <div class="sw-header">Upcoming</div>
+        <div class="sw-body" style="font-size:12px">
+          <div class="sw-item"><span>Quiz: Inflammation</span><span style="color:#C0392B">Today</span></div>
+          <div class="sw-item"><span>Discussion: Cell Injury</span><span>Oct 15</span></div>
+          <div class="sw-item"><span>Module 3 Quiz</span><span>Oct 22</span></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+},
+
+modules: function() {
+  return `<div class="page-header">
+    <div class="page-title">Modules</div>
+    <div class="page-subtitle">HLTH 301 — Course content organized by topic</div>
+  </div>
+  <div class="canvas-label" style="background:#EBF5FB;color:#1A5276">📦 Canvas: Modules page — your main course outline</div>
+
+  ${makeModule('Module 1: Cell Injury, Adaptation & Death', true, [
+    {type:'page',title:'1.1 — Course Introduction & Learning Objectives',status:'done',points:null},
+    {type:'page',title:'1.2 — Types of Cell Injury: Causes and Mechanisms',status:'done',points:null},
+    {type:'page',title:'1.3 — Reversible vs. Irreversible Cell Injury',status:'done',points:null},
+    {type:'file',title:'Lecture Slides: Cell Injury (PDF)',status:'done',points:null},
+    {type:'quiz',title:'Module 1 Knowledge Check',status:'done',points:10},
+  ])}
+  ${makeModule('Module 2: Inflammation & Wound Healing', true, [
+    {type:'page',title:'2.1 — The Inflammatory Response: Acute Inflammation',status:'done',points:null},
+    {type:'page',title:'2.2 — Chronic Inflammation & Granuloma Formation',status:'done',points:null},
+    {type:'page',title:'2.3 — Wound Healing: Regeneration vs. Repair',status:'active',points:null},
+    {type:'discussion',title:'Discussion: Inflammation in Clinical Practice',status:'todo',points:20},
+    {type:'quiz',title:'Inflammation Pathways Quiz',status:'missing',points:25},
+    {type:'assignment',title:'Case Study: Patient with Chronic Inflammation',status:'todo',points:50},
+  ])}
+  ${makeModule('Module 3: Neoplasia & Cancer Biology', false, [
+    {type:'page',title:'3.1 — What is Neoplasia? Benign vs. Malignant',status:'',points:null},
+    {type:'page',title:'3.2 — Carcinogenesis: Oncogenes & Tumor Suppressors',status:'',points:null},
+    {type:'page',title:'3.3 — Tumor Grading and Staging',status:'',points:null},
+    {type:'quiz',title:'Module 3 Knowledge Check',status:'',points:25},
+    {type:'assignment',title:'Neoplasia Critical Thinking Assignment',status:'',points:75},
+  ])}
+  ${makeModule('Module 4: Cardiovascular Pathophysiology', false, [
+    {type:'page',title:'4.1 — Atherosclerosis: Mechanism and Progression',status:'',points:null},
+    {type:'page',title:'4.2 — Myocardial Infarction: Pathophysiology',status:'',points:null},
+    {type:'quiz',title:'Cardiovascular Module Quiz',status:'',points:25},
+  ])}`;
+},
+
+assignments: function() {
+  return `<div class="page-header"><div class="page-title">Assignments</div></div>
+  <div class="canvas-tabs">
+    <button class="canvas-tab active">All</button>
+    <button class="canvas-tab">Upcoming</button>
+    <button class="canvas-tab">Graded</button>
+    <button class="canvas-tab">Undated</button>
+  </div>
+  <div style="background:var(--c-gray5);padding:8px 12px;border-radius:4px;font-size:13px;font-weight:700;color:var(--c-text2);font-family:var(--lato);margin-bottom:10px;border-left:3px solid var(--c-gray3)">Module 2 — Due This Week</div>
+  ${makeAssignmentRow('💬','Discussion: Inflammation in Clinical Practice','Oct 15','20 pts','todo')}
+  ${makeAssignmentRow('📝','Case Study: Patient with Chronic Inflammation','Oct 18','50 pts','todo')}
+  ${makeAssignmentRow('✅','Inflammation Pathways Quiz','Oct 10','25 pts','missing')}
+  <div style="background:var(--c-gray5);padding:8px 12px;border-radius:4px;font-size:13px;font-weight:700;color:var(--c-text2);font-family:var(--lato);margin:16px 0 10px;border-left:3px solid var(--c-green)">Module 1 — Completed</div>
+  ${makeAssignmentRow('✅','Module 1 Knowledge Check','Oct 5','10 pts','done','10/10')}`;
+},
+
+quizzes: function() {
+  return `<div class="page-header"><div class="page-title">Quizzes</div></div>
+  <div class="canvas-label" style="background:#FEF9E7;color:#7D6608">✅ Canvas: Quizzes are a separate item type — access here or from Modules</div>
+  ${makeQuizRow('Inflammation Pathways Quiz','Due Oct 10','25 pts','5 questions','missing')}
+  ${makeQuizRow('Module 3 Knowledge Check','Due Oct 22','25 pts','8 questions','')}
+  ${makeQuizRow('Module 1 Knowledge Check','Submitted Oct 5','10 pts','10 questions','done','10/10')}
+  <div style="margin-top:24px">
+    <div class="canvas-label" style="background:#E3FCEF;color:#006644">🧠 Try a practice quiz below — this is a Canvas Quiz replicated exactly</div>
+    <div style="margin-top:10px"><button class="btn btn-primary" onclick="setPage('quiz_practice')">▶ Open Inflammation Pathways Quiz</button></div>
+  </div>`;
+},
+
+quiz_practice: function() {
+  return `<div class="assignment-header">
+    <div class="assignment-title">Inflammation Pathways Quiz</div>
+    <div class="assignment-meta">
+      <span>📅 Due: Oct 10, 2025</span>
+      <span>⏱ Time limit: 20 minutes</span>
+      <span>🔄 Attempts: 1 of 1</span>
+      <span>💯 25 points</span>
+    </div>
+    <div class="assignment-instructions">Answer all questions. This quiz tests your understanding of Module 2: Inflammation & Wound Healing. You may use your notes. One attempt allowed.</div>
+  </div>
+  <div class="canvas-label" style="background:#FEF9E7;color:#7D6608">Canvas: Quizzes use radio buttons, one question at a time or all on one page — this replicates the Classic Quiz format</div>
+
+  <div class="quiz-container">
+    ${makeCanvasQuestion(1,'Which white blood cell is the FIRST to arrive at the site of acute inflammation?',['Monocyte','Lymphocyte','Neutrophil','Eosinophil'],2,'Neutrophils are the first responders — they arrive within 6–12 hours of injury. They phagocytize bacteria and release proteolytic enzymes. Monocytes arrive later (24–48h) and differentiate into macrophages.','q1')}
+    ${makeCanvasQuestion(2,'A patient has a wound infection with purulent drainage. The thick, yellow exudate is primarily composed of:',['Red blood cells and fibrin','Dead neutrophils, bacteria, and cellular debris','Lymphocytes and complement proteins','Mast cells and histamine'],1,'Purulent (pus) exudate is composed primarily of dead and dying neutrophils, bacteria, and cellular debris. It indicates an active bacterial infection with an acute neutrophilic inflammatory response.','q2')}
+    ${makeCanvasQuestion(3,'Which mediator is responsible for causing the REDNESS and HEAT of inflammation?',['Bradykinin','Histamine causing vasodilation and increased blood flow','Complement protein C3','Interleukin-10'],1,'Histamine from mast cells causes immediate vasodilation → increased blood flow → redness (rubor) and heat (calor). Bradykinin contributes to pain. Both are early mediators of the acute inflammatory response.','q3')}
+    ${makeCanvasQuestion(4,'Granulomatous inflammation is a form of:',['Acute inflammation with neutrophil infiltration','Chronic inflammation with macrophage clusters forming granulomas','Exudative inflammation with fibrin deposition','Serous inflammation with watery fluid accumulation'],1,'Granulomatous inflammation is a specific type of chronic inflammation. Macrophages aggregate and fuse into multinucleated giant cells, forming a granuloma — a wall built around substances the body cannot eliminate. Classic example: tuberculosis, foreign body reactions.','q4')}
+    ${makeCanvasQuestion(5,'A patient undergoes appendectomy. The incision heals by primary intention. This means:',['The wound fills in gradually from the base with granulation tissue','Wound edges are approximated and sutured — minimal tissue loss','The wound is left open due to infection risk','Scar tissue forms after significant tissue destruction'],1,'Primary intention healing occurs when wound edges are closely approximated (sutured, stapled, or taped). There is minimal tissue loss, minimal scarring, and faster healing. Secondary intention healing applies when there is significant tissue loss and the wound heals from the bottom up with granulation tissue.','q5')}
+    <div class="quiz-submit-row">
+      <button class="btn btn-primary" onclick="submitQuiz()">Submit Quiz</button>
+      <button class="btn btn-secondary" onclick="setPage('quizzes')">Cancel</button>
+      <span id="quiz-submit-note" style="font-size:13px;color:var(--c-text3);margin-left:8px"></span>
+    </div>
+    <div class="quiz-result-bar" id="quiz-result-bar">
+      <div class="quiz-score-big" id="quiz-score-big">0 / 25</div>
+      <div class="quiz-score-sub" id="quiz-score-sub">0 of 5 correct</div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="setPage('grades')">View in Gradebook</button>
+        <button class="btn btn-secondary" onclick="setPage('quizzes')">Back to Quizzes</button>
+      </div>
+    </div>
+  </div>`;
+},
+
+discussions: function() {
+  return `<div class="page-header"><div class="page-title">Discussions</div></div>
+  <div class="canvas-label" style="background:#F3E5F5;color:#4A148C">💬 Canvas: Discussion Board — threaded posts, graded or ungraded</div>
+  <div class="assignment-header" style="margin-top:10px">
+    <div class="assignment-title">Discussion: Inflammation in Clinical Practice</div>
+    <div class="assignment-meta">
+      <span>📅 Due: Oct 15, 2025</span>
+      <span>💯 20 points</span>
+      <span>💬 Reply required: 2 classmates</span>
+    </div>
+    <div class="assignment-instructions"><strong>Prompt:</strong> Describe a clinical scenario where a nurse would observe signs of acute inflammation. Identify at least 3 of the 5 cardinal signs and explain the pathophysiological mechanism behind each. Then respond to 2 classmates with a constructive addition or clinical connection. Minimum 200 words for your initial post.</div>
+  </div>
+  <div style="margin-bottom:14px;display:flex;gap:8px"><button class="btn btn-primary" onclick="toggleReply('new-reply')">✏️ Reply</button></div>
+  <div id="new-reply" style="display:none;background:var(--c-white);border:1px solid var(--c-border);border-radius:4px;padding:16px;margin-bottom:14px">
+    <div style="font-size:13px;font-weight:700;color:var(--c-text2);margin-bottom:10px;font-family:var(--lato)">Your Reply</div>
+    <div class="rce-toolbar">
+      <button class="rce-btn" title="Bold"><b>B</b></button>
+      <button class="rce-btn" title="Italic"><i>I</i></button>
+      <button class="rce-btn" title="Underline"><u>U</u></button>
+      <div class="rce-sep"></div>
+      <button class="rce-btn" title="Bullet list">☰</button>
+      <button class="rce-btn" title="Numbered list">⓵</button>
+      <div class="rce-sep"></div>
+      <button class="rce-btn" title="Link">🔗</button>
+      <button class="rce-btn" title="Image">🖼</button>
+    </div>
+    <div class="rce-area" contenteditable="true" placeholder="Type your response here..."></div>
+    <div style="margin-top:10px;display:flex;gap:8px">
+      <button class="btn btn-primary btn-sm" onclick="submitReply()">Post Reply</button>
+      <button class="btn btn-secondary btn-sm" onclick="toggleReply('new-reply')">Cancel</button>
+    </div>
+  </div>
+  ${makeDiscussionPost('Sarah M.','#0770A3','Oct 10, 2025',"In my clinical rotation, I observed a patient admitted with cellulitis of the lower leg. All five cardinal signs were present. The area was <strong>red (rubor)</strong> due to vasodilation — histamine from mast cells caused capillary dilation bringing more blood to the area. <strong>Swelling (tumor)</strong> resulted from increased capillary permeability — plasma proteins leaking into interstitial space created edema. The patient described significant <strong>pain (dolor)</strong>, caused by bradykinin and prostaglandins sensitizing nociceptors. The skin felt warm <strong>(calor)</strong> due to the increased blood flow from vasodilation. And the patient could barely walk — <strong>loss of function (functio laesa)</strong> from the combination of pain and edema.",2)}
+  ${makeDiscussionPost('Marco T.','#127A1B','Oct 11, 2025',"Building on Sarah's excellent post — I wanted to add the systemic effects of acute inflammation that nurses also assess. When inflammation is widespread, we see systemic manifestations: fever (pyrogens like IL-1 and TNF affect the hypothalamus), leukocytosis (elevated WBC on CBC — shift to the left in bacterial infections means band neutrophils), and elevated ESR and CRP. In our patient scenario, a CBC showing WBC of 14,000 with 80% neutrophils and bands would confirm the systemic inflammatory response and likely bacterial origin.",1)}`;
+},
+
+grades: function() {
+  return `<div class="page-header"><div class="page-title">Grades</div></div>
+  <div class="canvas-label" style="background:#E5F5E6;color:#145A32">📊 Canvas Gradebook — instructors see all students; students see their own</div>
+  <div class="page-layout" style="margin-top:12px">
+    <div>
+      <div style="background:var(--c-white);border:1px solid var(--c-border);border-radius:4px;padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:24px">
+        <div style="text-align:center">
+          <div style="font-size:36px;font-weight:900;font-family:var(--lato);color:var(--c-blue)">88%</div>
+          <div style="font-size:13px;color:var(--c-text3)">Current Grade</div>
+        </div>
+        <div style="flex:1">
+          <div class="grade-bar" style="max-width:100%"><div class="grade-fill" style="width:88%;background:var(--c-blue)"></div></div>
+          <div style="font-size:12px;color:var(--c-text3);margin-top:5px">88 / 100 points earned</div>
+        </div>
+      </div>
+      <table class="grades-table" style="border-radius:4px;overflow:hidden">
+        <thead><tr><th>Assignment</th><th>Due</th><th>Status</th><th>Score</th><th>Out of</th></tr></thead>
+        <tbody>
+          <tr><td>Module 1 Knowledge Check</td><td>Oct 5</td><td><span class="grade-pill grade-a">Graded</span></td><td><strong>10</strong></td><td>10</td></tr>
+          <tr><td>Discussion: Inflammation</td><td>Oct 15</td><td><span class="grade-pill grade-c">Submitted</span></td><td><strong>–</strong></td><td>20</td></tr>
+          <tr><td>Inflammation Pathways Quiz</td><td>Oct 10</td><td><span class="grade-pill grade-missing">Missing</span></td><td><strong>0</strong></td><td>25</td></tr>
+          <tr><td>Case Study Assignment</td><td>Oct 18</td><td><span class="grade-pill" style="background:#EBF5FB;color:#1A5276">Not submitted</span></td><td><strong>–</strong></td><td>50</td></tr>
+          <tr><td style="font-weight:700;color:var(--c-text)">Total (so far)</td><td></td><td></td><td><strong>10</strong></td><td>10 (graded only)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="sidebar-widget">
+        <div class="sw-header">Grade Summary</div>
+        <div class="sw-body">
+          <div class="sw-item"><span>Assignments</span><span>– / 50</span></div>
+          <div class="sw-item"><span>Quizzes</span><span>10 / 10</span></div>
+          <div class="sw-item"><span>Discussions</span><span>– / 20</span></div>
+          <div class="sw-item" style="font-weight:700"><span>Current total</span><span>88%</span></div>
+        </div>
+      </div>
+      <div class="sidebar-widget">
+        <div class="sw-header">Grading Scale</div>
+        <div class="sw-body">
+          <div class="sw-item"><span>A</span><span>90–100%</span></div>
+          <div class="sw-item"><span>B</span><span>80–89%</span></div>
+          <div class="sw-item"><span>C</span><span>70–79%</span></div>
+          <div class="sw-item"><span>D</span><span>60–69%</span></div>
+          <div class="sw-item"><span>F</span><span>Below 60%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+},
+
+people: function() {
+  return `<div class="page-header"><div class="page-title">People</div></div>
+  <div class="canvas-tabs">
+    <button class="canvas-tab active">Students (24)</button>
+    <button class="canvas-tab">Teachers (1)</button>
+    <button class="canvas-tab">TAs (0)</button>
+  </div>
+  ${[
+    ['Sarah M.','#0770A3','Student','Active','92%'],
+    ['Marco T.','#127A1B','Student','Active','78%'],
+    ['Priya K.','#E66000','Student','Active','95%'],
+    ['James L.','#6554C0','Student','Inactive','60%'],
+    ['Hilary Homaii','#C0392B','Teacher','Active','–'],
+  ].map(([name,color,role,status,grade])=>`
+    <div class="canvas-list-item">
+      <div class="cli-avatar" style="background:${color}">${name.split(' ').map(w=>w[0]).join('')}</div>
+      <div class="cli-name">${name}</div>
+      <div class="cli-meta" style="flex:1;display:flex;gap:20px">
+        <span>${role}</span>
+        <span style="color:${status==='Active'?'var(--c-green)':'var(--c-text3)'}">${status}</span>
+        ${grade!=='–'?`<span>Grade: <strong>${grade}</strong></span>`:'<span style="color:var(--c-text3)">Instructor</span>'}
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="alert('Canvas: Click student name to view their profile and submission history')">View Profile</button>
+    </div>`).join('')}`;
+},
+
+files: function() {
+  return `<div class="page-header"><div class="page-title">Files</div></div>
+  <div style="margin-bottom:14px;display:flex;gap:8px">
+    <button class="btn btn-primary btn-sm">📤 Upload</button>
+    <button class="btn btn-secondary btn-sm">📁 New Folder</button>
+  </div>
+  ${[
+    ['📄','Syllabus_HLTH301_Fall2025.pdf','PDF','428 KB','Aug 28'],
+    ['📊','Lecture_1_Cell_Injury.pptx','PowerPoint','2.4 MB','Sep 5'],
+    ['📊','Lecture_2_Inflammation.pptx','PowerPoint','3.1 MB','Sep 12'],
+    ['📄','Reading_Robbins_Ch3.pdf','PDF','1.8 MB','Sep 12'],
+    ['📝','Case_Study_Template.docx','Word','45 KB','Sep 18'],
+    ['🎥','Video_Wound_Healing.mp4','Video','84 MB','Sep 20'],
+  ].map(([icon,name,type,size,date])=>`
+    <div class="canvas-list-item">
+      <div style="font-size:20px;width:30px;text-align:center">${icon}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:500;color:var(--c-link)">${name}</div>
+        <div style="font-size:12px;color:var(--c-text3)">${type} · ${size} · Uploaded ${date}</div>
+      </div>
+      <button class="btn btn-secondary btn-sm">⬇️ Download</button>
+    </div>`).join('')}`;
+},
+
+announcements: function() {
+  return `<div class="page-header"><div class="page-title">Announcements</div></div>
+  ${[
+    ['📣 Welcome to HLTH 301!','Aug 28, 2025',"Welcome to Pathophysiology! All course content is in the Modules tab. Start with Module 1 immediately — you have a knowledge check due in the first week. Office hours are Tuesdays 2–4 PM."],
+    ['🔔 Module 2 Resources Posted','Sep 12, 2025',"The lecture slides and reading for Module 2 (Inflammation & Wound Healing) are now available in Files. The Inflammation Pathways Quiz opens October 1 and closes October 10 — you have one attempt."],
+    ['⚠️ Reminder: Inflammation Quiz Due October 10','Oct 8, 2025',"Just a reminder that the Inflammation Pathways Quiz closes this Thursday at 11:59 PM. One attempt only. Use the Canvas Quiz tool — don't email me your answers. Good luck!"],
+  ].map(([title,date,body])=>`
+    <div class="announcement">
+      <div class="ann-title">${title}</div>
+      <div class="ann-meta"><span>Hilary Homaii</span><span>${date}</span></div>
+      <div class="ann-body">${body}</div>
+    </div>`).join('')}`;
+},
+
+inbox: function() {
+  return `<div class="page-header"><div class="page-title">Inbox</div></div>
+  <div class="canvas-label" style="background:#EBF5FB;color:#1A5276">✉️ Canvas Inbox — course-specific messaging between students and instructor</div>
+  <div style="background:var(--c-white);border:1px solid var(--c-border);border-radius:4px;overflow:hidden;margin-top:12px">
+    <div style="background:#F5F5F5;padding:10px 14px;border-bottom:1px solid var(--c-border);display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:13px;font-weight:700;font-family:var(--lato);color:var(--c-text2)">Messages</span>
+      <button class="btn btn-primary btn-sm">✏️ Compose</button>
+    </div>
+    <div class="inbox-row unread">
+      <div style="font-size:20px">👩‍🏫</div>
+      <div style="flex:1"><div class="inbox-subject">Re: Question about the Inflammation Quiz</div><div class="inbox-preview">Hi Hilary — thank you for your question. The quiz covers...</div></div>
+      <div class="inbox-date">Oct 8</div>
+    </div>
+    <div class="inbox-row">
+      <div style="font-size:20px">👨‍🎓</div>
+      <div style="flex:1"><div class="inbox-subject">Study group for Module 2</div><div class="inbox-preview">Hey everyone — I'm putting together a study group...</div></div>
+      <div class="inbox-date">Oct 7</div>
+    </div>
+    <div class="inbox-row">
+      <div style="font-size:20px">🏫</div>
+      <div style="flex:1"><div class="inbox-subject">HLTH 301 — Office hours changed this week</div><div class="inbox-preview">Hi class — I need to move office hours this week to...</div></div>
+      <div class="inbox-date">Oct 5</div>
+    </div>
+  </div>`;
+},
+
+calendar: function() {
+  return `<div class="page-header"><div class="page-title">Calendar</div></div>
+  <div class="canvas-label" style="background:#F3E5F5;color:#4A148C">📅 Canvas Calendar — shows all course due dates automatically when assignments are created</div>
+  <div style="background:var(--c-white);border:1px solid var(--c-border);border-radius:4px;padding:20px;margin-top:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <button class="btn btn-secondary btn-sm">← Previous</button>
+      <div style="font-size:16px;font-weight:700;font-family:var(--lato);color:var(--c-text)">October 2025</div>
+      <button class="btn btn-secondary btn-sm">Next →</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">
+      ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div style="text-align:center;font-size:11px;font-weight:700;color:var(--c-text3);padding:4px 0;font-family:var(--lato);text-transform:uppercase">${d}</div>`).join('')}
+      ${Array.from({length:5}).map(()=>`<div></div>`).join('')}
+      ${Array.from({length:31}).map((_,i)=>{
+        const d=i+1;
+        const events={10:'🔴 Quiz due',15:'🟡 Discussion due',18:'📝 Case study',22:'✅ Mod 3 quiz'};
+        const ev=events[d];
+        return `<div style="min-height:56px;border:1px solid var(--c-border);border-radius:3px;padding:4px;background:${d===new Date().getDate()?'#EBF5FB':ev?'#FEF9E7':'var(--c-white)'}">
+          <div style="font-size:11px;font-weight:700;color:var(--c-text2);margin-bottom:2px">${d}</div>
+          ${ev?`<div style="font-size:10px;color:var(--c-red);line-height:1.3">${ev}</div>`:''}
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+},
+
+settings: function() {
+  return `<div class="page-header"><div class="page-title">Course Settings</div></div>
+  <div class="canvas-label" style="background:#F5F5F5;color:#394B58">⚙️ Canvas Settings — instructors manage course info, visibility, grading, and integrations here</div>
+  <div class="canvas-page" style="margin-top:12px">
+    <h2>Course Details</h2>
+    <table><tbody>
+      <tr><td style="width:180px;font-weight:600;color:var(--c-text)">Course Name</td><td>Pathophysiology for Health Sciences</td></tr>
+      <tr><td style="font-weight:600;color:var(--c-text)">Course Code</td><td>HLTH 301</td></tr>
+      <tr><td style="font-weight:600;color:var(--c-text)">Term</td><td>Fall 2025</td></tr>
+      <tr><td style="font-weight:600;color:var(--c-text)">Visibility</td><td>Institution only</td></tr>
+      <tr><td style="font-weight:600;color:var(--c-text)">License</td><td>Private (Instructor)</td></tr>
+    </tbody></table>
+    <h2>Navigation</h2>
+    <p style="font-size:13px;color:var(--c-text3);margin-bottom:10px">Drag to reorder. Disable items to hide them from students.</p>
+    ${['Home','Announcements','Modules','Assignments','Quizzes','Discussions','Grades','People','Files'].map(item=>`
+      <div class="canvas-list-item" style="margin-bottom:4px;cursor:grab">
+        <span style="color:var(--c-text3);font-size:14px">⠿</span>
+        <span style="flex:1;font-size:13px">${item}</span>
+        <label style="font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--c-text3)">
+          <input type="checkbox" checked> Enabled
+        </label>
+      </div>`).join('')}
+    <div style="margin-top:20px;display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="alert('Settings saved! In Canvas, this would update the course configuration.')">Save Settings</button>
+      <button class="btn btn-secondary">Cancel</button>
+    </div>
+  </div>`;
+},
+
+content_cell: function() {
+  return `<div class="page-header">
+    <div style="font-size:12px;color:var(--c-text3);margin-bottom:6px;display:flex;align-items:center;gap:6px">
+      <a style="color:var(--c-link);cursor:pointer" onclick="setPage('modules')">Modules</a> › <span>Module 1</span>
+    </div>
+    <div class="page-title">1.3 — Reversible vs. Irreversible Cell Injury</div>
+    <div class="page-subtitle">Module 1: Cell Injury, Adaptation & Death · HLTH 301</div>
+  </div>
+  <div class="canvas-label" style="background:#EBF5FB;color:#1A5276">📄 Canvas: Page — this is a Canvas Page within a Module. Instructors build these in the Rich Content Editor (RCE).</div>
+
+  <div class="page-layout">
+    <div class="canvas-page">
+      <h1>Reversible vs. Irreversible Cell Injury</h1>
+      <p>When cells are exposed to injurious stimuli, the outcome depends on the <strong>severity and duration</strong> of the injury, as well as the <strong>vulnerability and adaptability</strong> of the cell. The key distinction is whether the injury is reversible (cell can recover) or irreversible (cell dies).</p>
+
+      <div class="callout-box info">
+        <span style="font-size:16px">🔑</span>
+        <div><strong>Key principle:</strong> The boundary between reversible and irreversible injury is a continuum, not a hard line. It depends on the nature of the stimulus, cell type, and availability of oxygen and energy.</div>
+      </div>
+
+      <h2>Reversible Cell Injury</h2>
+      <p>Reversible injury occurs when the damaging stimulus is <strong>mild to moderate</strong> or <strong>short-duration</strong>. The cell undergoes structural and functional changes but can return to normal if the stressor is removed.</p>
+
+      <div class="content-acc">
+        <div class="ca-hdr" onclick="togCA(this)">Cellular swelling (hydropic change) ▾</div>
+        <div class="ca-body">The most common and earliest manifestation of cell injury. When the Na⁺-K⁺-ATPase pump fails (due to ATP depletion), sodium accumulates inside the cell → osmotic water influx → cell swells. On gross pathology: organs appear pale and enlarged. Microscopically: vacuoles visible in cytoplasm. <strong>This is reversible</strong> if ATP is restored.</div>
+      </div>
+      <div class="content-acc">
+        <div class="ca-hdr" onclick="togCA(this)">Fatty change (steatosis) ▾</div>
+        <div class="ca-body">Accumulation of lipid vacuoles within cells, most commonly in liver and heart. Caused by hypoxia, toxins (alcohol), or protein deficiency. The cell cannot process lipids normally. Results in a "foamy" appearance on microscopy. Often reversible with removal of the cause.</div>
+      </div>
+
+      <h2>Irreversible Cell Injury — Cell Death</h2>
+      <p>If the injurious stimulus is <strong>severe or prolonged</strong>, the cell reaches a "point of no return" and undergoes cell death. There are two major pathways:</p>
+
+      <table>
+        <thead><tr><th>Feature</th><th>Necrosis</th><th>Apoptosis</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Cause</strong></td><td>Pathological — ischemia, toxins, infection</td><td>Physiological or pathological</td></tr>
+          <tr><td><strong>Cell size</strong></td><td>Swelling → enlargement</td><td>Shrinkage</td></tr>
+          <tr><td><strong>Membrane</strong></td><td>Disrupted — releases contents</td><td>Intact — forms apoptotic bodies</td></tr>
+          <tr><td><strong>Inflammation</strong></td><td>Yes — leukocyte infiltration</td><td>No — "quiet death"</td></tr>
+          <tr><td><strong>DNA</strong></td><td>Random degradation</td><td>Laddering pattern (nucleosomal)</td></tr>
+          <tr><td><strong>Clinical example</strong></td><td>Myocardial infarction</td><td>T-cell deletion, embryogenesis</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout-box warning">
+        <span style="font-size:16px">⚠️</span>
+        <div><strong>NCLEX connection:</strong> In a myocardial infarction, ischemia first causes reversible injury (ST changes, cardiac biomarkers rising). If reperfusion occurs quickly, the myocyte can recover. Prolonged ischemia → irreversible necrosis → permanent damage. Troponin elevation reflects myocyte necrosis.</div>
+      </div>
+
+      <h2>Types of Necrosis</h2>
+      <ul>
+        <li><strong>Coagulative necrosis:</strong> Most common. Architecture preserved. Caused by ischemia (except brain). Example: MI, renal infarct.</li>
+        <li><strong>Liquefactive necrosis:</strong> Brain tissue — rich in enzymes liquefies. Also seen in bacterial abscesses (pus = liquefactive necrosis).</li>
+        <li><strong>Caseous necrosis:</strong> "Cheese-like" appearance. Classic for tuberculosis. Granuloma center.</li>
+        <li><strong>Fat necrosis:</strong> Enzymatic — pancreatitis releases lipases → saponification of fat. Appears chalky-white on gross pathology.</li>
+        <li><strong>Gangrenous necrosis:</strong> Coagulative necrosis + bacterial infection → "wet gangrene." Extremity ischemia + bacteria.</li>
+      </ul>
+
+      <div class="callout-box success">
+        <span style="font-size:16px">✅</span>
+        <div><strong>Study tip:</strong> Associate each type of necrosis with its organ and cause: coagulative = heart/kidney (ischemia), liquefactive = brain (stroke) or pus (abscess), caseous = TB, fat = pancreatitis, gangrenous = extremities.</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sidebar-widget">
+        <div class="sw-header">Module Progress</div>
+        <div class="sw-body" style="font-size:12px">
+          <div class="sw-item"><span>✅ Intro & Objectives</span><span style="color:var(--c-green)">Done</span></div>
+          <div class="sw-item"><span>✅ Types of Cell Injury</span><span style="color:var(--c-green)">Done</span></div>
+          <div class="sw-item" style="font-weight:600"><span>📄 Reversible vs Irreversible</span><span style="color:var(--c-blue)">Current</span></div>
+          <div class="sw-item"><span>📄 Lecture Slides</span><span>Up next</span></div>
+          <div class="sw-item"><span>✅ Module 1 Quiz</span><span>Upcoming</span></div>
+        </div>
+      </div>
+      <div class="sidebar-widget">
+        <div class="sw-header">Navigation</div>
+        <div class="sw-body" style="display:flex;flex-direction:column;gap:7px">
+          <button class="btn btn-secondary" style="width:100%;font-size:12px;justify-content:center">← Previous: Types of Injury</button>
+          <button class="btn btn-primary" style="width:100%;font-size:12px;justify-content:center" onclick="setPage('quiz_practice')">Next: Module 1 Quiz →</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+};
+
+// ══════════════════════════════════
+// HELPER: Make Module
+// ══════════════════════════════════
+function makeModule(title, open, items) {
+  var icons = {page:'📄',quiz:'✅',assignment:'📝',file:'📁',discussion:'💬'};
+  var statusMap = {done:'done',active:'mi-icon page',missing:'assignment',todo:'quiz','':`mi-icon page`};
+  var itemsHtml = items.map(function(item,i) {
+    var statusBadge = '';
+    if (item.status==='done') statusBadge = '<span class="mi-status done-badge">✓ Completed</span>';
+    else if (item.status==='missing') statusBadge = '<span class="mi-status missing">Missing</span>';
+    else if (item.status==='todo') statusBadge = '<span class="mi-status todo-badge">To Do</span>';
+    else if (item.status==='active') statusBadge = '<span class="mi-status" style="background:#EBF5FB;color:#1A5276">In Progress</span>';
+    var iconClass = item.status==='done' ? 'mi-icon done' : 'mi-icon '+item.type;
+    var iconText = item.status==='done' ? '✓' : icons[item.type];
+    return `<div class="module-item" onclick="moduleItemClick('${item.type}','${item.title}')">
+      <div class="${iconClass}">${iconText}</div>
+      <div class="mi-title">${item.title}</div>
+      <div class="mi-meta">
+        ${item.points ? `<span class="mi-points">${item.points} pts</span>` : ''}
+        ${statusBadge}
+      </div>
+      <span class="mi-dots">⋮</span>
+    </div>`;
+  }).join('');
+  return `<div class="module-block">
+    <div class="module-header" onclick="toggleModule(this)">
+      <div class="module-title">
+        <span class="module-toggle ${open?'open':''}">▾</span>
+        ${title}
+      </div>
+      <span style="font-size:12px;color:rgba(255,255,255,.5)">${items.filter(i=>i.status==='done').length}/${items.length} completed</span>
+    </div>
+    <div class="module-items" style="${open?'':'display:none'}">${itemsHtml}</div>
+  </div>`;
+}
+
+function makeAssignmentRow(icon, title, due, points, status, score) {
+  var badges = {done:`<span class="inline-badge" style="background:#E5F5E6;color:#145A32">✓ Graded</span>`,todo:`<span class="inline-badge" style="background:#FEF9E7;color:#7D6608">To Do</span>`,missing:`<span class="inline-badge" style="background:#FBEEF2;color:#922B21">Missing</span>`};
+  return `<div class="canvas-list-item">
+    <span style="font-size:20px">${icon}</span>
+    <div style="flex:1"><div style="font-size:14px;font-weight:500;color:var(--c-link)">${title}</div><div style="font-size:12px;color:var(--c-text3)">Due ${due} · ${points}</div></div>
+    ${badges[status]||''}
+    ${score?`<span style="font-size:14px;font-weight:700;color:var(--c-green);margin-left:8px">${score}</span>`:''}
+  </div>`;
+}
+
+function makeQuizRow(title, date, points, qs, status, score) {
+  var badges = {done:`<span class="grade-pill grade-a">✓ Submitted</span>`,missing:`<span class="grade-pill grade-missing">Missing</span>`,'':`<span class="grade-pill" style="background:#EBF5FB;color:#1A5276">Not started</span>`};
+  return `<div class="canvas-list-item" style="cursor:pointer" onclick="setPage('quiz_practice')">
+    <span style="font-size:20px">✅</span>
+    <div style="flex:1"><div style="font-size:14px;font-weight:500;color:var(--c-link)">${title}</div><div style="font-size:12px;color:var(--c-text3)">${date} · ${points} · ${qs}</div></div>
+    ${badges[status]||badges['']}
+    ${score?`<span style="font-size:14px;font-weight:700;color:var(--c-green);margin-left:8px">${score}</span>`:''}
+  </div>`;
+}
+
+function makeCanvasQuestion(num, text, options, correct, rationale, qid) {
+  var opts = options.map(function(opt,i){
+    return `<button class="quiz-answer" id="${qid}opt${i}" onclick="cqAnswer('${qid}',${i},${correct},'${rationale.replace(/'/g,"\\'")}')">
+      <input type="radio" name="${qid}" value="${i}">
+      ${opt}
+    </button>`;
+  }).join('');
+  return `<div style="border-bottom:1px solid var(--c-border)">
+    <div class="quiz-q-header">
+      <span class="quiz-q-num">Question ${num}</span>
+      <span class="quiz-q-pts">5 pts</span>
+    </div>
+    <div class="quiz-q-body">
+      <div class="quiz-q-text">${text}</div>
+      <div class="quiz-answers" id="${qid}opts">${opts}</div>
+      <div class="quiz-feedback-box" id="${qid}fb"></div>
+    </div>
+  </div>`;
+}
+
+function makeDiscussionPost(name, color, date, body, replies) {
+  var initials = name.split(' ').map(w=>w[0]).join('');
+  return `<div class="discussion-post">
+    <div class="disc-post-header">
+      <div class="disc-avatar" style="background:${color}">${initials}</div>
+      <div>
+        <div class="disc-author">${name}</div>
+        <div class="disc-date">${date}</div>
+      </div>
+    </div>
+    <div class="disc-post-body">${body}</div>
+    <div class="disc-actions">
+      <button class="disc-action-btn">👍 Like</button>
+      <button class="disc-action-btn" onclick="toggleReply('reply-${name.replace(' ','')}')">↩ Reply</button>
+      <span style="font-size:12px;color:var(--c-text3);margin-left:auto">${replies} ${replies===1?'reply':'replies'}</span>
+    </div>
+    <div id="reply-${name.replace(' ','')}" style="display:none;padding:12px 16px;border-top:1px solid var(--c-gray5);background:var(--c-gray6)">
+      <div class="rce-area" contenteditable="true" style="min-height:60px;font-size:13px" placeholder="Write a reply..."></div>
+      <div style="margin-top:7px;display:flex;gap:6px">
+        <button class="btn btn-primary btn-sm" onclick="submitReply()">Post Reply</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleReply('reply-${name.replace(' ','')}')">Cancel</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════
+// INTERACTIONS
+// ══════════════════════════════════
+var currentPage = 'modules';
+var quizAnsweredMap = {};
+var quizScoreMap = {};
+var totalQuizScore = 0;
+
+function setPage(pageId, navEl) {
+  currentPage = pageId;
+  var page = PAGES[pageId];
+  if (!page) return;
+
+  document.getElementById('page-content').innerHTML = page();
+  document.getElementById('breadcrumb-current').textContent = pageId.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+
+  // update course nav active
+  document.querySelectorAll('.cn-item').forEach(function(item) {
+    item.classList.remove('active');
+    if (item.textContent.trim().toLowerCase().includes(pageId.toLowerCase().split('_')[0])) {
+      item.classList.add('active');
+    }
+  });
+
+  // update global nav active  
+  if (navEl) {
+    document.querySelectorAll('.gn-item').forEach(function(el){ el.classList.remove('active'); });
+    navEl.classList.add('active');
+  }
+
+  window.scrollTo(0, 0);
+  quizAnsweredMap = {};
+  totalQuizScore = 0;
+}
+
+function toggleModule(header) {
+  var items = header.nextElementSibling;
+  var tog = header.querySelector('.module-toggle');
+  var isOpen = items.style.display !== 'none';
+  items.style.display = isOpen ? 'none' : 'block';
+  if (tog) tog.classList.toggle('open', !isOpen);
+}
+
+function moduleItemClick(type, title) {
+  if (type === 'quiz') setPage('quiz_practice');
+  else if (type === 'page') setPage('content_cell');
+  else if (type === 'discussion') setPage('discussions');
+  else if (type === 'assignment') setPage('assignments');
+  else alert('In Canvas: this would open the file or page for "' + title + '"');
+}
+
+function togCA(hdr) {
+  var body = hdr.nextElementSibling;
+  var isOpen = body.classList.contains('open');
+  document.querySelectorAll('.ca-body').forEach(function(b){ b.classList.remove('open'); });
+  document.querySelectorAll('.ca-hdr').forEach(function(h){ 
+    var t = h.textContent; h.textContent = t.endsWith('▲') ? t.slice(0,-1)+'▾' : t; 
+  });
+  if (!isOpen) { body.classList.add('open'); }
+}
+
+var cqAnswered = {};
+function cqAnswer(qid, chosen, correct, rationale) {
+  if (cqAnswered[qid]) return;
+  cqAnswered[qid] = chosen === correct;
+  var opts = document.querySelectorAll('#' + qid + 'opts .quiz-answer');
+  opts.forEach(function(b, i) {
+    b.querySelector('input').disabled = true;
+    if (i === correct) b.classList.add('correct-ans');
+    else if (i === chosen && chosen !== correct) b.classList.add('wrong-ans');
+    else b.classList.add('dimmed');
+  });
+  var fb = document.getElementById(qid + 'fb');
+  if (fb) {
+    fb.className = 'quiz-feedback-box show ' + (chosen === correct ? 'correct' : 'wrong');
+    fb.innerHTML = chosen === correct
+      ? '<strong>✓ Correct!</strong> ' + rationale
+      : '<strong>✗ Incorrect.</strong> The correct answer is <strong>' + ['A','B','C','D'][correct] + '</strong>. ' + rationale;
+  }
+  document.getElementById('quiz-submit-note').textContent = Object.keys(cqAnswered).length + ' of 5 answered';
+}
+
+function submitQuiz() {
+  var correct = Object.values(cqAnswered).filter(Boolean).length;
+  var total = 5;
+  var points = correct * 5;
+  var rb = document.getElementById('quiz-result-bar');
+  var sb = document.getElementById('quiz-score-big');
+  var ss = document.getElementById('quiz-score-sub');
+  if (rb) { rb.classList.add('show'); }
+  if (sb) sb.textContent = points + ' / 25 points';
+  if (ss) ss.textContent = correct + ' of ' + total + ' correct (' + Math.round(correct/total*100) + '%)';
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+function toggleReply(id) {
+  var el = document.getElementById(id);
+  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function submitReply() {
+  alert('In Canvas, your reply would be submitted and appear in the thread immediately. All participants would receive a notification.');
+}
+
+// ══════════════════════════════════
+// START
+// ══════════════════════════════════
+setPage('modules');
+</script>
+</body>
+</html>
